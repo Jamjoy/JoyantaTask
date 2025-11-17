@@ -8,29 +8,45 @@
 import XCTest
 @testable import JoyantaTask
 
+@MainActor
 final class JoyantaTaskTests: XCTestCase {
 
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    var viewModel: PortfolioViewModel!
+    let portfolioResponseModelMock = PortfolioResponseModel(
+        data: DataModel(userHolding: [
+                UserHoldingDataModel(symbol: "SBI", quantity: 100, ltp: 150.0, avgPrice: 100.0, close: 120),
+                UserHoldingDataModel(symbol: "AXIS", quantity: 10, ltp: 150.0, avgPrice: 100.0, close: 120)
+        ]))
+    
+    override func setUp() {
+        super.setUp()
+        viewModel = PortfolioViewModel()
+        viewModel.portfolioResponseModel = portfolioResponseModelMock
     }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    
+    override func tearDown() {
+        viewModel = nil
+        super.tearDown()
     }
-
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
+    
+    func testCalculatePNL() {
+        let userHolding = UserHoldingDataModel(symbol: "SBI", quantity: 100, ltp: 150.0, avgPrice: 100.0, close: 120)
+        XCTAssertEqual(viewModel.calculatePNL(userDetails: userHolding), 5000.0)
     }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
-        }
+    
+    func testCurrentSumCalculation() {
+        XCTAssertEqual(viewModel.currentSum, 16500)
     }
-
+    
+    func testTotalInvestmentCalculation() {
+        XCTAssertEqual(viewModel.totalInvestment, 11000)
+    }
+    
+    func testTotalPNL() {
+        XCTAssertEqual(viewModel.totalPNL, 5500)
+    }
+    
+    func testTodaysPNL() {
+        XCTAssertEqual(viewModel.todaysPNL, -3300)
+    }
 }
